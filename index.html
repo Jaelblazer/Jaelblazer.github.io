@@ -275,6 +275,7 @@ footer{border-top:1px solid var(--line);padding:30px 0;text-align:center;color:v
         <div class="skill-row"><div class="dom">Traffic Analysis<small>SK-05</small></div><div><span class="tag">Wireshark</span><span class="tag">tcpdump</span><span class="tag">Capture filters</span><span class="tag">PDU inspection</span><span class="tag">OSI &amp; TCP/IP models</span></div></div>
         <div class="skill-row"><div class="dom">Tools &amp; Platforms<small>SK-06</small></div><div><span class="tag">Cisco Packet Tracer</span><span class="tag">Linux command line</span></div></div>
         <div class="skill-row"><div class="dom">Documentation<small>SK-07</small></div><div><span class="tag">Technical lab reports</span></div></div>
+        <div class="skill-row"><div class="dom">Cloud Security<small>SK-08</small></div><div><span class="tag">AWS S3 hardening</span><span class="tag">Bucket policies</span><span class="tag">Block Public Access</span><span class="tag">Versioning</span><span class="tag">AWS CloudShell</span><span class="tag">YES3 Scanner</span></div></div>
       </div>
     </div>
   </div>
@@ -289,6 +290,14 @@ footer{border-top:1px solid var(--line);padding:30px 0;text-align:center;color:v
       <p>Hands-on work from the Cyber Shujaa programme and my university coursework.</p>
     </div>
     <div class="grid2">
+      <article class="card proj reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 8.5a4.75 4.75 0 0 1 .5 9.5H7z"></path></svg></div>
+        <div class="meta">CYBER SHUJAA · NOV 2026</div>
+        <h3>Securing AWS S3 Against Ransomware</h3>
+        <p>Scanned an S3 bucket with YES3 Scanner from AWS CloudShell and analysed the findings. Enabled versioning, deleted a public bucket policy and turned on Block Public Access, reducing the reported issues from seven to four. Documented the four remaining risks that needed higher permissions to fix.</p>
+        <div class="foot"><div><span class="tag">AWS S3</span><span class="tag">YES3 Scanner</span><span class="tag">CloudShell</span></div><a class="link" href="#lab-5">Full write-up &rarr;</a></div>
+      </article>
+
       <article class="card proj reveal">
         <div class="ico"><svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="15" width="18" height="6" rx="1.5"></rect><circle cx="7.5" cy="18" r="1"></circle><circle cx="12" cy="18" r="1"></circle><path d="M6 15V9a2 2 0 0 1 2-2h3M18 15V9a2 2 0 0 0-2-2h-3M9 3v4M15 3v4"></path></svg></div>
         <div class="meta">CYBER SHUJAA · SEP 2026</div>
@@ -420,6 +429,37 @@ footer{border-top:1px solid var(--line);padding:30px 0;text-align:center;color:v
           <figure><img src="img/labs/lab4-config.png" alt="Router configuration log" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>Router configuration log</figcaption></figure>
           <figure><img src="img/labs/lab4-ipv6-ping.png" alt="Successful IPv6 ping" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>IPv6 ping after enabling routing</figcaption></figure>
           <figure><img src="img/labs/lab4-routes.png" alt="show ip route output" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>show ip route</figcaption></figure>
+        </div>
+      </div>
+    </article>
+
+    <!-- LAB 5 -->
+    <article class="lab reveal" id="lab-5">
+      <div class="lab-head"><span class="lab-num">05</span><div><h3>Securing S3 Against Ransomware with YES3</h3><span class="src">Cyber Shujaa · Cloud and Network Security · AWS S3</span></div></div>
+      <div class="lab-body">
+        <div><h5>Problem Statement</h5><p>Acting as a junior security engineer on Jira ticket SEC-2187, check that an AWS account is not vulnerable to ransomware: scan the S3 bucket with YES3 Scanner, fix the issues my permissions allowed, and prove the improvement with a second scan.</p></div>
+        <div><h5>Tools Used</h5><span class="tag">AWS S3 console</span><span class="tag">AWS CloudShell</span><span class="tag">YES3 Scanner</span><span class="tag">Bucket policies</span><span class="tag">Block Public Access</span><span class="tag">Versioning</span></div>
+        <div class="full"><h5>Approach</h5><ul>
+          <li>Read ticket SEC-2187 and its acceptance criteria, then located the lab bucket in the S3 console (US East, N. Virginia).</li>
+          <li>Ran YES3 Scanner from AWS CloudShell. The first scan reported seven issues.</li>
+          <li>Analysed the findings that matter most for ransomware: versioning disabled, a public bucket policy (<code>PublicReadGetObject</code> allowing <code>s3:GetObject</code> to <code>*</code>) and Block Public Access switched off.</li>
+          <li>Enabled bucket versioning, deleted the public bucket policy and turned on Block all public access at bucket level.</li>
+          <li>Re-ran the scanner with <code>python3 yes3.py --region us-east-1</code>, compared the results (seven issues down to four) and checked them against the ticket's acceptance criteria.</li>
+        </ul></div>
+        <div class="full"><h5>Challenges Faced &amp; How I Resolved Them</h5><ul>
+          <li><b>My permissions limited what I could fix.</b> Account-level Block Public Access, KMS default encryption, blocking SSE-C, Object Lock and server access logging were out of reach. I documented each one with the risk it leaves open and noted that in a real job I would raise a ticket for someone with more access.</li>
+          <li><b>Deleting a whole bucket policy is only safe on a practice bucket.</b> In production I would first check what depends on the policy and replace it with a narrower one.</li>
+        </ul></div>
+        <div class="full"><h5>Key Lessons Learned</h5><ul>
+          <li>A scanner turns a vague worry (&ldquo;are we safe from ransomware?&rdquo;) into a concrete list that can be fixed and checked again.</li>
+          <li>Protection works in layers: Block Public Access, versioning, Object Lock, KMS encryption and logging each cover a different gap.</li>
+          <li>When a fix is outside your permissions, document the gap and ask the owners to close it instead of leaving it quietly.</li>
+        </ul></div>
+        <div class="full shots">
+          <figure><img src="img/labs/lab5-versioning-before.png" alt="Bucket versioning disabled" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>Before: versioning disabled</figcaption></figure>
+          <figure><img src="img/labs/lab5-public-policy.png" alt="Public bucket policy and Block Public Access off" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>Before: public policy, Block Public Access off</figcaption></figure>
+          <figure><img src="img/labs/lab5-bpa-on.png" alt="Block all public access turned on" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>After: Block all public access On</figcaption></figure>
+          <figure><img src="img/labs/lab5-rescan.png" alt="YES3 follow-up scan results" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>Follow-up scan: issues down from seven to four</figcaption></figure>
         </div>
       </div>
     </article>
